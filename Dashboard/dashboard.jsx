@@ -1,7 +1,8 @@
 const { useState, useMemo, useEffect, useRef } = React;
 
 // ─── Date helpers ─────────────────────────────────────────────────────────────
-const TODAY = new Date(2026, 3, 27);
+const TODAY = new Date();
+TODAY.setHours(0, 0, 0, 0);
 const dayMs = 86400000;
 
 function startOfWeek(d) {
