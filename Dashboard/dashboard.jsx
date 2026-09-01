@@ -28,6 +28,21 @@ function fmtShortDate(iso) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
+function countWeekdays(start, end) {
+  const current = new Date(start);
+  const last = new Date(end);
+  current.setHours(0, 0, 0, 0);
+  last.setHours(0, 0, 0, 0);
+
+  let weekdays = 0;
+  while (current <= last) {
+    const dayOfWeek = current.getDay();
+    if (dayOfWeek !== 0 && dayOfWeek !== 6) weekdays++;
+    current.setDate(current.getDate() + 1);
+  }
+  return weekdays;
+}
+
 const PERIODS = [
   { id: "week", label: "This week" },
   { id: "month", label: "This month" },
@@ -109,14 +124,15 @@ function StatStrip({ visits, range }) {
     const ladderCount = visits.filter(v => v.ladder === "Yes").length;
     const ladderPct = total > 0 ? Math.round((ladderCount / total) * 100) : 0;
     const days = Math.max(1, Math.round((range[1] - range[0]) / dayMs) + 1);
-    const avgPerDay = (total / days).toFixed(1);
+    const weekdays = countWeekdays(range[0], range[1]);
+    const avgPerDay = weekdays > 0 ? (total / weekdays).toFixed(1) : "0.0";
     return { total, uniqueClients, uniqueStores, ladderCount, ladderPct, avgPerDay, days };
   }, [visits, range]);
 
   return (
     <div className="stat-strip">
       <StatCard label="Total visits" value={stats.total.toLocaleString()} sublabel={`over ${stats.days} day${stats.days===1?"":"s"}`} />
-      <StatCard label="Avg / day" value={stats.avgPerDay} sublabel="weekdays + weekends" />
+      <StatCard label="Avg / day" value={stats.avgPerDay} sublabel="weekdays only" />
       <StatCard label="Clients visited" value={stats.uniqueClients} sublabel={`of ${window.CLIENTS.length} total`} />
       <StatCard label="Stores visited" value={stats.uniqueStores} sublabel="distinct locations" />
       <StatCard label="Ladder used" value={`${stats.ladderPct}%`} sublabel={`${stats.ladderCount} visits`} />
